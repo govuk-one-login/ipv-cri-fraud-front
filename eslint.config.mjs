@@ -29,11 +29,7 @@ export default [
       sourceType: "module",
       globals: {
         ...globals.node,
-        ...globals.mocha,
         ...globals.browser,
-        sinon: true,
-        expect: true,
-        setupDefaultMocks: true,
         axe: true
       }
     }

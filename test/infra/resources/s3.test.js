@@ -1,3 +1,4 @@
+import { describe, it } from "vitest";
 import { validateResourceProperty, loadTemplate } from "../helpers/helpers.js";
 
 describe("@QualityGateStackTest", () => {

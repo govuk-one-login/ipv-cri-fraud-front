@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { describe, it, expect } from "vitest";
 import { getResourcesByType } from "../helpers/helpers.js";
 
 describe("@QualityGateStackTest", () => {
@@ -7,7 +7,7 @@ describe("@QualityGateStackTest", () => {
       it("should have valid cluster configuration", () => {
         const clusters = getResourcesByType("AWS::ECS::Cluster");
         clusters.forEach(([, cluster]) => {
-          expect(cluster.Properties).to.be.an("object");
+          expect(cluster.Properties).toBeTypeOf("object");
         });
       });
     });
@@ -16,8 +16,8 @@ describe("@QualityGateStackTest", () => {
       it("should have required properties", () => {
         const services = getResourcesByType("AWS::ECS::Service");
         services.forEach(([, service]) => {
-          expect(service.Properties).to.have.property("TaskDefinition");
-          expect(service.Properties).to.have.property("Cluster");
+          expect(service.Properties).toHaveProperty("TaskDefinition");
+          expect(service.Properties).toHaveProperty("Cluster");
         });
       });
     });
@@ -26,8 +26,8 @@ describe("@QualityGateStackTest", () => {
       it("should have required properties", () => {
         const taskDefs = getResourcesByType("AWS::ECS::TaskDefinition");
         taskDefs.forEach(([, taskDef]) => {
-          expect(taskDef.Properties).to.have.property("ContainerDefinitions");
-          expect(taskDef.Properties.ContainerDefinitions).to.be.an("array");
+          expect(taskDef.Properties).toHaveProperty("ContainerDefinitions");
+          expect(taskDef.Properties.ContainerDefinitions).toBeInstanceOf(Array);
         });
       });
     });

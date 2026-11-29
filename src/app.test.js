@@ -97,11 +97,10 @@ describe("app", () => {
 
       setup(options);
 
-      expect(setup).calledWith(options);
+      expect(setup).toHaveBeenCalledWith(options);
       expect(setup).toHaveBeenCalledWith(
         expect.objectContaining({ port: 5030 })
       );
-      // sinon.assert.calledWith(setup, sinon.match.has("port", 5030));
     });
 
     it("should set GTM variables", () => {
@@ -123,9 +122,7 @@ describe("app", () => {
 
       setGTM(options);
 
-      //expect(setGTM).to.have.been.calledWithExactly(options);
-
-      expect(setGTM).calledWith(options);
+      expect(setGTM).toHaveBeenCalledWith(options);
       expect(setGTM).toHaveBeenCalledWith(
         expect.objectContaining({
           ga4ContainerId: "GTM-XXXXXXX",
@@ -135,21 +132,6 @@ describe("app", () => {
           uaEnabled: false
         })
       );
-
-      // sinon.assert.calledWith(
-      //   setGTM,
-      //   sinon.match.has("ga4ContainerId", "GTM-XXXXXXX")
-      // );
-      // sinon.assert.calledWith(
-      //   setGTM,
-      //   sinon.match.has("uaContainerId", "UA-XXXXXXX")
-      // );
-      // sinon.assert.calledWith(
-      //   setGTM,
-      //   sinon.match.has("analyticsCookieDomain", "localhost")
-      // );
-      // sinon.assert.calledWith(setGTM, sinon.match.has("ga4Enabled", true));
-      // sinon.assert.calledWith(setGTM, sinon.match.has("uaEnabled", false));
     });
 
     it("should set Device Intelligence variables", () => {
@@ -161,7 +143,7 @@ describe("app", () => {
 
       setDeviceIntelligence(options);
 
-      expect(setDeviceIntelligence).calledWith(options);
+      expect(setDeviceIntelligence).toHaveBeenCalledWith(options);
 
       expect(setDeviceIntelligence).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -169,23 +151,6 @@ describe("app", () => {
           deviceIntelligenceDomain: "localhost"
         })
       );
-
-      // sinon.assert.calledWith(
-      //   setDeviceIntelligence,
-      //   sinon.match.has("deviceIntelligenceEnabled", false)
-      // );
-      // sinon.assert.calledWith(
-      //   setDeviceIntelligence,
-      //   sinon.match.has("deviceIntelligenceDomain", "localhost")
-      // );
-      // sinon.assert.calledWith(
-      //   setDeviceIntelligence,
-      //   sinon.match.has("deviceIntelligenceEnabled", false)
-      // );
-      // sinon.assert.calledWith(
-      //   setDeviceIntelligence,
-      //   sinon.match.has("deviceIntelligenceDomain", "localhost")
-      // );
     });
   });
 });

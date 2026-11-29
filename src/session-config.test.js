@@ -13,7 +13,7 @@ describe("app", () => {
         "sessionStoreMock"
       );
       const initialisedSessionConfig = await init();
-      expect(initialisedSessionConfig).to.deep.equal({
+      expect(initialisedSessionConfig).toEqual({
         cookieName: "service_session",
         secret: "1234",
         cookieOptions: { maxAge: 7200000 },
@@ -23,7 +23,7 @@ describe("app", () => {
 
     it("should return true if table name is set", () => {
       const isDynamoName = isDynamo();
-      expect(isDynamoName).to.be.true;
+      expect(isDynamoName).toBe(true);
     });
   });
 });

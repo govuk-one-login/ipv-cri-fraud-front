@@ -29,30 +29,24 @@ describe("feature sets", () => {
     it("should call next if featureSet is valid", async () => {
       req.query.featureSet = "F01";
       await featureSets(req, res, next);
-      expect(req.session.featureSet).to.equal("F01");
-      expect(next).to.have.been.calledOnce;
+      expect(req.session.featureSet).toBe("F01");
+      expect(next).toHaveBeenCalledOnce();
     });
 
     it("should call next if comma delimited featureSet is valid", async () => {
       req.query.featureSet = "F01,F02";
       await featureSets(req, res, next);
-      expect(req.session.featureSet).to.equal("F01,F02");
-      expect(next).to.have.been.calledOnce;
+      expect(req.session.featureSet).toBe("F01,F02");
+      expect(next).toHaveBeenCalledOnce();
     });
 
     it("should throw an error if featureSet is invalid", async () => {
       req.query.featureSet = "invalid-featureset";
       await featureSets(req, res, next);
-      // expect(next).to.have.been.calledWith(
-      //   sinon.match
-      //     .instanceOf(Error)
-      //     .and(sinon.match.has("message", "Invalid feature set ID"))
-      // );
-
       const err = next.mock.calls[0][0];
       expect(err).toBeInstanceOf(Error);
       expect(err.message).toBe("Invalid feature set ID");
-      expect(req.session.featureSet).to.be.undefined;
+      expect(req.session.featureSet).toBeUndefined();
     });
 
     it("should throw an error if comma delimited featureSet is invalid", async () => {
@@ -61,12 +55,7 @@ describe("feature sets", () => {
       const err = next.mock.calls[0][0];
       expect(err).toBeInstanceOf(Error);
       expect(err.message).toBe("Invalid feature set ID");
-      // expect(next).to.have.been.calledWith(
-      //   sinon.match
-      //     .instanceOf(Error)
-      //     .and(sinon.match.has("message", "Invalid feature set ID"))
-      // );
-      expect(req.session.featureSet).to.be.undefined;
+      expect(req.session.featureSet).toBeUndefined();
     });
 
     it("should throw an error if featureSet is empty", async () => {
@@ -75,34 +64,23 @@ describe("feature sets", () => {
       const err = next.mock.calls[0][0];
       expect(err).toBeInstanceOf(Error);
       expect(err.message).toBe("Invalid feature set ID");
-      // expect(next).to.have.been.calledWith(
-      //   sinon.match
-      //     .instanceOf(Error)
-      //     .and(sinon.match.has("message", "Invalid feature set ID"))
-      // );
-      expect(req.session.featureSet).to.be.undefined;
+      expect(req.session.featureSet).toBeUndefined();
     });
 
     it("should throw an error if featureSet is blank", async () => {
       req.query.featureSet = " ";
       await featureSets(req, res, next);
-
       const err = next.mock.calls[0][0];
       expect(err).toBeInstanceOf(Error);
       expect(err.message).toBe("Invalid feature set ID");
-      // expect(next).to.have.been.calledWith(
-      //   sinon.match
-      //     .instanceOf(Error)
-      //     .and(sinon.match.has("message", "Invalid feature set ID"))
-      // );
-      expect(req.session.featureSet).to.be.undefined;
+      expect(req.session.featureSet).toBeUndefined();
     });
 
     it("should call next if featureSet is undefined", async () => {
       req.query.featureSet = undefined;
       await featureSets(req, res, next);
-      expect(req.session.featureSet).to.be.undefined;
-      expect(next).to.have.been.calledOnce;
+      expect(req.session.featureSet).toBeUndefined();
+      expect(next).toHaveBeenCalledOnce();
     });
   });
 });

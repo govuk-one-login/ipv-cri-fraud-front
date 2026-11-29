@@ -68,22 +68,34 @@ describe("app-setup", () => {
     it("should set Device Intelligence  variables", () => {
       appSetup.init(app);
 
-      expect(app.set).calledWith("APP.DEVICE_INTELLIGENCE_ENABLED", false);
-      expect(app.set).calledWith("APP.DEVICE_INTELLIGENCE_DOMAIN", "localhost");
+      expect(app.set).toHaveBeenCalledWith(
+        "APP.DEVICE_INTELLIGENCE_ENABLED",
+        false
+      );
+      expect(app.set).toHaveBeenCalledWith(
+        "APP.DEVICE_INTELLIGENCE_DOMAIN",
+        "localhost"
+      );
     });
 
     it("should set API config variables", () => {
       appSetup.init(app);
 
-      expect(app.set).calledWith("API.BASE_URL", "http://localhost:5007");
-      expect(app.set).calledWith("API.PATHS.SESSION", "/session");
-      expect(app.set).calledWith("API.PATHS.AUTHORIZATION", "/authorization");
+      expect(app.set).toHaveBeenCalledWith(
+        "API.BASE_URL",
+        "http://localhost:5007"
+      );
+      expect(app.set).toHaveBeenCalledWith("API.PATHS.SESSION", "/session");
+      expect(app.set).toHaveBeenCalledWith(
+        "API.PATHS.AUTHORIZATION",
+        "/authorization"
+      );
     });
 
     it("should set Oauth paths", () => {
       appSetup.init(app);
 
-      expect(app.set).calledWith("APP.PATHS.ENTRYPOINT", "/");
+      expect(app.set).toHaveBeenCalledWith("APP.PATHS.ENTRYPOINT", "/");
     });
 
     it("should set application config", () => {

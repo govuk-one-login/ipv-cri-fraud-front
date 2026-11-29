@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { describe, it, beforeAll, expect } from "vitest";
 import { loadTemplate } from "./helpers/helpers.js";
 import {
   SENSITIVE_RESOURCE_TYPES,
@@ -10,24 +10,24 @@ describe("@QualityGateStackTest", () => {
   describe("General Resource Validation", () => {
     let template, templateLines, templateContent;
 
-    before(() => {
+    beforeAll(() => {
       ({ template, templateLines, templateContent } = loadTemplate());
     });
 
     it("should have Type configured for all resources", () => {
       const resources = Object.entries(template.Resources || {});
 
-      expect(resources).to.have.length.greaterThan(
-        0,
+      expect(
+        resources.length,
         "No resources found in template"
-      );
+      ).toBeGreaterThan(0);
 
       resources.forEach(([resourceName, resource]) => {
-        expect(resource.Type, `${resourceName} missing Type`).to.exist;
+        expect(resource.Type, `${resourceName} missing Type`).toBeTruthy();
         expect(
           resource.Type,
           `${resourceName} Type must start with AWS::`
-        ).to.match(/^AWS::/);
+        ).toMatch(/^AWS::/);
       });
     });
 

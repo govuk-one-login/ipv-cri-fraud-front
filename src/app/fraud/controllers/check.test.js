@@ -26,7 +26,7 @@ describe("check controller", () => {
   });
 
   it("should be an instance of BaseController", () => {
-    expect(check).to.be.an.instanceof(Controller);
+    expect(check).toBeInstanceOf(Controller);
   });
 
   it("should call the identity-check lambda and continue the journey", async () => {
@@ -47,6 +47,6 @@ describe("check controller", () => {
 
     await check.saveValues(req, res, next);
 
-    expect(next).calledWith(error);
+    expect(next).toHaveBeenCalledWith(error);
   });
 });

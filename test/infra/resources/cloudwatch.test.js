@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { describe, it, expect } from "vitest";
 import {
   getResourcesByType,
   validateResourceProperty,
@@ -169,7 +169,7 @@ describe("@QualityGateStackTest", () => {
             ]
           )
         );
-        expect(retentionByEnvironment).to.deep.equal({
+        expect(retentionByEnvironment).toEqual({
           dev: 30,
           build: 30,
           staging: 30,

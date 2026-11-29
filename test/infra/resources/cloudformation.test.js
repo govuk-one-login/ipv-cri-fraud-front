@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { describe, it, expect } from "vitest";
 import { getResourcesByType } from "../helpers/helpers.js";
 
 describe("@QualityGateStackTest", () => {
@@ -7,7 +7,7 @@ describe("@QualityGateStackTest", () => {
       it("should have required properties", () => {
         const stacks = getResourcesByType("AWS::CloudFormation::Stack");
         stacks.forEach(([, stack]) => {
-          expect(stack.Properties).to.have.property("TemplateURL");
+          expect(stack.Properties).toHaveProperty("TemplateURL");
         });
       });
 
@@ -15,7 +15,7 @@ describe("@QualityGateStackTest", () => {
         const stacks = getResourcesByType("AWS::CloudFormation::Stack");
         stacks.forEach(([, stack]) => {
           if (stack.Properties?.TemplateURL) {
-            expect(stack.Properties.TemplateURL).to.be.a("string");
+            expect(stack.Properties.TemplateURL).toBeTypeOf("string");
           }
         });
       });

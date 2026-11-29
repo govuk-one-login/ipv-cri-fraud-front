@@ -1,7 +1,7 @@
 import yaml from "js-yaml";
 import fs from "node:fs";
 import path from "node:path";
-import { expect } from "chai";
+import { expect } from "vitest";
 
 // Cached template data
 let template;

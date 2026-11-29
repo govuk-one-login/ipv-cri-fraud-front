@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { describe, it, expect } from "vitest";
 import { getResourcesByType } from "../helpers/helpers.js";
 
 describe("@QualityGateStackTest", () => {
@@ -7,8 +7,8 @@ describe("@QualityGateStackTest", () => {
       it("should have required properties", () => {
         const roles = getResourcesByType("AWS::IAM::Role");
         roles.forEach(([, role]) => {
-          expect(role.Properties).to.have.property("AssumeRolePolicyDocument");
-          expect(role.Properties.AssumeRolePolicyDocument).to.be.an("object");
+          expect(role.Properties).toHaveProperty("AssumeRolePolicyDocument");
+          expect(role.Properties.AssumeRolePolicyDocument).toBeTypeOf("object");
         });
       });
 
@@ -16,9 +16,9 @@ describe("@QualityGateStackTest", () => {
         const roles = getResourcesByType("AWS::IAM::Role");
         roles.forEach(([, role]) => {
           const trustPolicy = role.Properties.AssumeRolePolicyDocument;
-          expect(trustPolicy).to.have.property("Version");
-          expect(trustPolicy).to.have.property("Statement");
-          expect(trustPolicy.Statement).to.be.an("array");
+          expect(trustPolicy).toHaveProperty("Version");
+          expect(trustPolicy).toHaveProperty("Statement");
+          expect(trustPolicy.Statement).toBeInstanceOf(Array);
         });
       });
     });
