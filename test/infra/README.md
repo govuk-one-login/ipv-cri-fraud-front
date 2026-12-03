@@ -1,6 +1,6 @@
 # CloudFormation Tests
 
-Modular test suite for validating CloudFormation template resources and configurations.
+Modular test suite, run with [Vitest](https://vitest.dev), for validating CloudFormation template resources and configurations.
 
 ## Structure
 
@@ -17,12 +17,9 @@ test/infra/
 │   ├── dynamodb.test.js
 │   ├── ec2.test.js
 │   ├── ecs.test.js
-│   ├── elasticache.test.js
 │   ├── elb.test.js
 │   ├── iam.test.js
-│   ├── kms.test.js
 │   ├── s3.test.js
-│   ├── sns.test.js
 │   └── waf.test.js
 ├── coverage.test.js           # Test coverage validation
 └── general.test.js            # Cross-cutting validations
@@ -33,6 +30,8 @@ test/infra/
 ```bash
 npm run test:infra
 ```
+
+This uses `vitest.infra.config.ts` in the repository root, which is separate from the unit test config so infra tests do not affect unit coverage.
 
 ## Helper Functions
 

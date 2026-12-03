@@ -1,5 +1,5 @@
-const { expect } = require("chai");
-const { getResourcesByType } = require("../helpers/helpers");
+import { describe, it, expect } from "vitest";
+import { getResourcesByType } from "../helpers/helpers.js";
 
 describe("@QualityGateStackTest", () => {
   describe("WAF Resources", () => {
@@ -9,8 +9,8 @@ describe("@QualityGateStackTest", () => {
           "AWS::WAFv2::WebACLAssociation"
         );
         associations.forEach(([, association]) => {
-          expect(association.Properties).to.have.property("ResourceArn");
-          expect(association.Properties).to.have.property("WebACLArn");
+          expect(association.Properties).toHaveProperty("ResourceArn");
+          expect(association.Properties).toHaveProperty("WebACLArn");
         });
       });
     });

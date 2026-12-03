@@ -1,4 +1,5 @@
-const { validateResourceProperty } = require("../helpers/helpers");
+import { describe, it } from "vitest";
+import { validateResourceProperty } from "../helpers/helpers.js";
 
 describe("@QualityGateStackTest", () => {
   describe("AWS::ApplicationAutoScaling::ScalableTarget Resources", () => {

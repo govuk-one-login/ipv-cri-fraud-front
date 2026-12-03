@@ -1,8 +1,8 @@
-const { expect } = require("chai");
-const {
+import { describe, it, expect } from "vitest";
+import {
   getResourcesByType,
   validateResourceProperty
-} = require("../helpers/helpers");
+} from "../helpers/helpers.js";
 
 describe("@QualityGateStackTest", () => {
   describe("AWS::ElasticLoadBalancingV2::LoadBalancer Resources", () => {
@@ -28,24 +28,24 @@ describe("@QualityGateStackTest", () => {
       const loadBalancers = getResourcesByType(
         "AWS::ElasticLoadBalancingV2::LoadBalancer"
       );
-      expect(loadBalancers).to.have.length.greaterThan(
-        0,
+      expect(
+        loadBalancers.length,
         "No LoadBalancer resources found"
-      );
+      ).toBeGreaterThan(0);
 
       loadBalancers.forEach(([resourceName, resource]) => {
         expect(
           resource.Properties.LoadBalancerAttributes,
           `${resourceName} missing LoadBalancerAttributes in Properties`
-        ).to.exist;
+        ).toBeTruthy();
         expect(
           resource.Properties.LoadBalancerAttributes,
           `${resourceName} LoadBalancerAttributes must be an array`
-        ).to.be.an("array");
+        ).toBeInstanceOf(Array);
         expect(
-          resource.Properties.LoadBalancerAttributes,
+          resource.Properties.LoadBalancerAttributes.length,
           `${resourceName} LoadBalancerAttributes cannot be empty`
-        ).to.have.length.greaterThan(0);
+        ).toBeGreaterThan(0);
 
         resource.Properties.LoadBalancerAttributes.forEach((attr, index) => {
           // Skip conditional attributes that resolve to AWS::NoValue
@@ -53,7 +53,7 @@ describe("@QualityGateStackTest", () => {
             expect(
               attr.Key,
               `${resourceName} LoadBalancerAttributes[${index}] missing Key field`
-            ).to.exist;
+            ).toBeTruthy();
           }
         });
       });

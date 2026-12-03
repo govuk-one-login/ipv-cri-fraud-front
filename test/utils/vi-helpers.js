@@ -1,30 +1,19 @@
+import { vi } from "vitest";
+import JourneyModel from "hmpo-form-wizard/lib/journey-model.js";
+import WizardModel from "hmpo-form-wizard/lib/wizard-model.js";
+
 process.env.SESSION_SECRET = "1234";
 process.env.SESSION_TABLE_NAME = "table-name";
 process.env.USE_PINO_LOGGER = "true";
 
-import { expect, should, use } from "chai";
-import sinon from "sinon";
-import sinonChai from "sinon-chai";
-import chaiAsPromised from "chai-as-promised";
-import JourneyModel from "hmpo-form-wizard/lib/journey-model.js";
-import WizardModel from "hmpo-form-wizard/lib/wizard-model.js";
-
-should();
-use(sinonChai);
-use(chaiAsPromised);
-
-global.sinon = sinon;
-global.expect = expect;
-
-global.setupDefaultMocks = () => {
+export const createDefaultReqResNext = () => {
   const req = {
     form: { values: {} },
-    customFetch: sinon.fake(),
+    customFetch: vi.fn(),
     session: {
       "hmpo-wizard-previous": {}
     }
   };
-
   req.journeyModel = new JourneyModel(null, {
     req,
     key: "test"
@@ -38,10 +27,10 @@ global.setupDefaultMocks = () => {
   });
 
   const res = {
-    redirect: sinon.fake()
+    redirect: vi.fn()
   };
-
-  const next = sinon.fake();
+  res.redirect = vi.fn();
+  const next = vi.fn();
   return {
     req,
     res,

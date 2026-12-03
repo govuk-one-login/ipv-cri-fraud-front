@@ -1,5 +1,5 @@
-const { expect } = require("chai");
-const { getResourcesByType } = require("../helpers/helpers");
+import { describe, it, expect } from "vitest";
+import { getResourcesByType } from "../helpers/helpers.js";
 
 describe("@QualityGateStackTest", () => {
   describe("API Gateway V2 Resources", () => {
@@ -7,8 +7,8 @@ describe("@QualityGateStackTest", () => {
       it("should have required properties", () => {
         const apis = getResourcesByType("AWS::ApiGatewayV2::Api");
         apis.forEach(([, api]) => {
-          expect(api.Properties).to.have.property("Name");
-          expect(api.Properties).to.have.property("ProtocolType");
+          expect(api.Properties).toHaveProperty("Name");
+          expect(api.Properties).toHaveProperty("ProtocolType");
         });
       });
     });
@@ -19,8 +19,8 @@ describe("@QualityGateStackTest", () => {
           "AWS::ApiGatewayV2::Integration"
         );
         integrations.forEach(([, integration]) => {
-          expect(integration.Properties).to.have.property("ApiId");
-          expect(integration.Properties).to.have.property("IntegrationType");
+          expect(integration.Properties).toHaveProperty("ApiId");
+          expect(integration.Properties).toHaveProperty("IntegrationType");
         });
       });
     });
@@ -29,8 +29,8 @@ describe("@QualityGateStackTest", () => {
       it("should have required properties", () => {
         const routes = getResourcesByType("AWS::ApiGatewayV2::Route");
         routes.forEach(([, route]) => {
-          expect(route.Properties).to.have.property("ApiId");
-          expect(route.Properties).to.have.property("RouteKey");
+          expect(route.Properties).toHaveProperty("ApiId");
+          expect(route.Properties).toHaveProperty("RouteKey");
         });
       });
     });
@@ -39,8 +39,8 @@ describe("@QualityGateStackTest", () => {
       it("should have required properties", () => {
         const stages = getResourcesByType("AWS::ApiGatewayV2::Stage");
         stages.forEach(([, stage]) => {
-          expect(stage.Properties).to.have.property("ApiId");
-          expect(stage.Properties).to.have.property("StageName");
+          expect(stage.Properties).toHaveProperty("ApiId");
+          expect(stage.Properties).toHaveProperty("StageName");
         });
       });
     });

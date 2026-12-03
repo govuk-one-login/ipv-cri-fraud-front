@@ -25,15 +25,11 @@ export default [
   },
   {
     languageOptions: {
-      ecmaVersion: 2021,
+      ecmaVersion: 2025, // import attributes (`with { type: "json" }`)
       sourceType: "module",
       globals: {
         ...globals.node,
-        ...globals.mocha,
         ...globals.browser,
-        sinon: true,
-        expect: true,
-        setupDefaultMocks: true,
         axe: true
       }
     }
