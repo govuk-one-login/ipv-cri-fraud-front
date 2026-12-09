@@ -1,17 +1,11 @@
 import pkg from "../../package.json" with { type: "json" };
 const { name } = pkg;
-import commonExpress from "@govuk-one-login/di-ipv-cri-common-express";
-const wrapper = commonExpress.bootstrap.logger;
+import {
+  getLogger,
+  logError
+} from "@govuk-one-login/di-ipv-cri-common-express/lib/logger.js";
 
 /** @type {import("pino").Logger} */
-const LOGGER = wrapper.get(name);
+const LOGGER = getLogger(name);
 
-/**
- * @param {import("express").Request} req
- * @param {Error} err
- * @param {{ messagePrefix?: string }} [options]
- */
-LOGGER.logError = (req, err, options) =>
-  wrapper.logError(req, err, { logger: LOGGER, ...options });
-
-export { LOGGER };
+export { LOGGER, logError };

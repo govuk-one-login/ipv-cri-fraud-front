@@ -1,4 +1,4 @@
-{% extends "base-page.njk" %}
+{% extends "frontend-ui/build/components/bases/identity/identity-base-page.njk" %}
 {% set hmpoPageKey = "error" %}
 
 {% set isPageDataSensitive = false %}
@@ -10,18 +10,18 @@
 {% set loggedInStatus = true %}
 
 {% block mainContent %}
-    <h1 id="header" data-page="{{hmpoPageKey}}" class="govuk-heading-l">
-        {{ translate("error.title") }}
-    </h1>
+  <h1 id="header" data-page="{{hmpoPageKey}}" class="govuk-heading-l">
+    {{ translate("error.title") }}
+  </h1>
 
-    {% from "hmpo-html/macro.njk" import hmpoHtml %}
-    {{ hmpoHtml(translate("error.content")) }}
+  {% from "frontend-ui/build/components/html/macro.njk" import html %}
+  {{ html(translate("error.content")) }}
 {% endblock %}
 
 {% block scripts %}
-    <script type="text/javascript" nonce='{{cspNonce}}'>
-        window.DI = window.DI || {};
-        window.DI.httpStatusCode = 500
-    </script>
-    {{ super ()}}
+  <script type="text/javascript" nonce='{{cspNonce}}'>
+    window.DI = window.DI || {};
+    window.DI.httpStatusCode = 500;
+  </script>
+  {{ super ()}}
 {% endblock %}

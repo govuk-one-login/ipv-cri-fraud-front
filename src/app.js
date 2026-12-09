@@ -3,21 +3,27 @@ import "express-async-errors";
 
 import { config } from "./lib/config.js";
 const { PORT } = config;
-import commonExpress from "@govuk-one-login/di-ipv-cri-common-express";
-import { routingService } from "./router.js";
-import * as appSetup from "./app-setup.js";
+import { createApp } from "./app-bootstrap.js";
 
-const { app, router } = appSetup.create(commonExpress.bootstrap.setup);
+const { arch, platform, version } = process;
 
-app.get("nunjucks").addGlobal("getContext", function () {
-  return {
-    keys: Object.keys(this.ctx),
-    ctx: this.ctx.ctx
-  };
-});
+const banner = String.raw`
+  ________  ____  __   ______  _______
+ / ___/ _ \/  _/ / /  /  _/  |/  / __/
+/ /__/ , _// /  / /___/ // /|_/ / _/
+\___/_/|_/___/_/____/___/_/  /_/___/
+  / __/ _ \/ _ |/ / / / _ \
+ / _// , _/ __ / /_/ / // /
+/_/ /_/|_/_/ |_\____/____/
 
-appSetup.init(app);
-routingService(router);
+================ START =======================
+PLATFORM: ${platform}/${arch}
+NODE_ENV: ${process.env.NODE_ENV}, ${version}
+PORT: ${PORT}
+==============================================`;
+console.log(banner);
+
+const { app } = await createApp();
 
 /* Server configuration */
 const server = app.listen(PORT);
@@ -33,26 +39,22 @@ let exitCode = 0;
 const MAX_EXIT_WAIT = 30000;
 process.on("SIGTERM", () => {
   if (serverAlreadyExiting) {
-    // eslint-disable-next-line no-console
     console.log("SIGTERM signal received: Server close already called");
     return;
   }
   serverAlreadyExiting = true;
 
-  // eslint-disable-next-line no-console
   console.log("SIGTERM signal received: closing HTTP server");
 
   // Stop accepting new connections
   server.close((err) => {
     if (err) {
-      // eslint-disable-next-line no-console
       console.log(
         `Error while calling server.close() occurred: ${err.message}`
       );
 
       exitCode = 1;
     } else {
-      // eslint-disable-next-line no-console
       console.log("HTTP server closed");
     }
   });
@@ -61,13 +63,11 @@ process.on("SIGTERM", () => {
   // Give remaining active connections some time to compelte
   // Then exit, this also closes any connection with keep-alive set
   setTimeout(() => {
-    // eslint-disable-next-line no-console
     console.log(`Waiting ${MAX_EXIT_WAIT}ms for before exiting fully`);
 
     // Close any active connections that have not closed (KeepAlives/Idle etc)
     server.closeAllConnections();
 
-    // eslint-disable-next-line no-console
     console.log(`Calling process exit ${exitCode}`);
     process.exit(exitCode);
   }, MAX_EXIT_WAIT);
