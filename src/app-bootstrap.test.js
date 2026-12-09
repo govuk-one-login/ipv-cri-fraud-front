@@ -2,15 +2,31 @@ import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
 import path from "node:path";
 import { appSetup } from "@govuk-one-login/di-ipv-cri-common-express/bootstrap/index.js";
 import { setI18n } from "@govuk-one-login/di-ipv-cri-common-express/lib/i18next/index.js";
-import { locals, localsMiddleware } from "@govuk-one-login/frontend-ui";
+import {
+  locals,
+  localsMiddleware,
+  settings
+} from "@govuk-one-login/frontend-ui";
 import { createApp } from "./app-bootstrap.js";
+import { config } from "./lib/config.js";
 import { routingService } from "./router.js";
 
 vi.mock("@govuk-one-login/di-ipv-cri-common-express/bootstrap/index.js");
 vi.mock("@govuk-one-login/di-ipv-cri-common-express/lib/i18next/index.js", {
   spy: true
 });
-vi.mock("@govuk-one-login/frontend-ui", { spy: true });
+vi.mock("@govuk-one-login/frontend-ui", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    localsMiddleware: vi.fn(actual.localsMiddleware),
+    settings: {
+      setGTM: vi.fn(),
+      setDeviceIntelligence: vi.fn(),
+      setLanguageToggle: vi.fn()
+    }
+  };
+});
 vi.mock("./router.js");
 
 describe("createApp", () => {
@@ -26,7 +42,10 @@ describe("createApp", () => {
       get: vi.fn().mockReturnValue(nunjucks)
     };
     router = { use: vi.fn() };
-    vi.mocked(appSetup).mockResolvedValue({ app, router });
+    vi.mocked(appSetup).mockImplementation(async ({ middlewareSetupFn }) => {
+      middlewareSetupFn(app);
+      return { app, router };
+    });
   });
 
   afterEach(() => {
@@ -79,36 +98,49 @@ describe("createApp", () => {
   });
 
   it("sets GTM config", async () => {
-    await createApp();
+    const { GTM } = config.APP;
+    const originalGtm = { ...GTM };
 
-    expect(app.set).toHaveBeenCalledWith(
-      "APP.GTM.GA4_CONTAINER_ID",
-      "GTM-XXXXXXX"
-    );
-    expect(app.set).toHaveBeenCalledWith(
-      "APP.GTM.ANALYTICS_COOKIE_DOMAIN",
-      "localhost"
-    );
-    expect(app.set).toHaveBeenCalledWith("APP.GTM.GA4_ENABLED", true);
+    Object.keys(GTM).forEach((key) => (GTM[key] = key));
+
+    try {
+      await createApp();
+    } finally {
+      Object.assign(GTM, originalGtm);
+    }
+
+    expect(settings.setGTM).toHaveBeenCalledWith({
+      app,
+      ga4ContainerId: "GA4_ID",
+      analyticsCookieDomain: "ANALYTICS_COOKIE_DOMAIN",
+      ga4Enabled: "GA4_ENABLED",
+      ga4PageViewEnabled: "GA4_PAGE_VIEW_ENABLED",
+      ga4FormResponseEnabled: "GA4_FORM_RESPONSE_ENABLED",
+      ga4FormErrorEnabled: "GA4_FORM_ERROR_ENABLED",
+      ga4FormChangeEnabled: "GA4_FORM_CHANGE_ENABLED",
+      ga4NavigationEnabled: "GA4_NAVIGATION_ENABLED",
+      ga4SelectContentEnabled: "GA4_SELECT_CONTENT_ENABLED",
+      analyticsDataSensitive: "ANALYTICS_DATA_SENSITIVE"
+    });
   });
 
   it("sets Device Intelligence config", async () => {
     await createApp();
 
-    expect(app.set).toHaveBeenCalledWith(
-      "APP.DEVICE_INTELLIGENCE_ENABLED",
-      false
-    );
-    expect(app.set).toHaveBeenCalledWith(
-      "APP.DEVICE_INTELLIGENCE_DOMAIN",
-      "localhost"
-    );
+    expect(settings.setDeviceIntelligence).toHaveBeenCalledWith({
+      app,
+      deviceIntelligenceEnabled: config.APP.DEVICE_INTELLIGENCE_ENABLED,
+      deviceIntelligenceDomain: config.APP.DEVICE_INTELLIGENCE_DOMAIN
+    });
   });
 
-  it("sets Language Toggle config", async () => {
+  it("shows the Language Toggle unless it is disabled", async () => {
     await createApp();
 
-    expect(app.set).toHaveBeenCalledWith("APP.LANGUAGE_TOGGLE_ENABLED", true);
+    expect(settings.setLanguageToggle).toHaveBeenCalledWith({
+      app,
+      showLanguageToggle: !config.APP.LANGUAGE_TOGGLE_DISABLED
+    });
   });
 
   it("adds the getContext nunjucks global", async () => {
@@ -127,25 +159,25 @@ describe("createApp", () => {
   });
 
   describe("middlewareSetupFn", () => {
-    const runMiddlewareSetupFn = async () => {
-      await createApp();
-      const [{ middlewareSetupFn }] = vi.mocked(appSetup).mock.calls[0];
-      middlewareSetupFn(app);
-    };
-
     it("sets up i18next at app level", async () => {
-      await runMiddlewareSetupFn();
+      const { GTM } = config.APP;
+      const originalCookieDomain = GTM.ANALYTICS_COOKIE_DOMAIN;
+      GTM.ANALYTICS_COOKIE_DOMAIN = "cookie.domain.test";
 
-      expect(setI18n).toHaveBeenCalledWith(
-        expect.objectContaining({
-          router: app,
-          config: { secure: true, cookieDomain: "localhost" }
-        })
-      );
+      try {
+        await createApp();
+      } finally {
+        GTM.ANALYTICS_COOKIE_DOMAIN = originalCookieDomain;
+      }
+
+      expect(setI18n).toHaveBeenCalledWith({
+        router: app,
+        config: { secure: true, cookieDomain: "cookie.domain.test" }
+      });
     });
 
     it("sets up frontend-ui locals after i18next", async () => {
-      await runMiddlewareSetupFn();
+      await createApp();
 
       expect(localsMiddleware).toHaveBeenCalledWith(app, nunjucks);
 
@@ -160,7 +192,7 @@ describe("createApp", () => {
     });
 
     it("sets language toggle locals after i18next", async () => {
-      await runMiddlewareSetupFn();
+      await createApp();
 
       const toggleCall = app.use.mock.calls.findIndex(
         ([arg]) => arg === locals.getLanguageToggle

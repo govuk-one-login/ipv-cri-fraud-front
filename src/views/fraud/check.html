@@ -1,5 +1,6 @@
 {% from "govuk/components/details/macro.njk" import govukDetails %}
 {% from "frontend-ui/build/components/html/macro.njk" import html %}
+{% from "frontend-ui/build/components/progress-button/macro.njk" import frontendUiProgressButton %}
 
 {% extends "frontend-ui/build/components/bases/identity/identity-base-form.njk" %}
 {% set hmpoPageKey = "check" %}
@@ -32,13 +33,19 @@
       {{ html(translate("pages.check.contentContinued")) }}
     </div>
 
-    {{ submit(ctx, {
+    {{ frontendUiProgressButton({
       id: "continue",
+      name: "continue",
       text: translate("buttons.next"),
+      preventDoubleClick: true,
       attributes: {
         "data-nav": true,
         "data-link": "/oauth2/callback",
         "data-testid": "fraud-continue"
+      },
+      translations: {
+        waitingText: translations.progressButton.waitingText,
+        longWaitingText: translations.progressButton.longWaitingText
       }
     }) }}
 
@@ -49,31 +56,11 @@
 
   {{ super ()}}
 
-  <script nonce="{{ cspNonce }}">
-    var formSubmitted = false;
+  <script type="module" nonce="{{ cspNonce }}">
+    import { initialiseProgressButtons } from "/public/javascripts/frontend-ui.js";
 
-    submitSpinner();
-
-    function delayDisableButton(button) {
-      button.className += " button--spinner";
-      setTimeout(function() {
-        button.setAttribute("disabled", "disabled");
-      }, 200);
-    }
-
-    function submitSpinner() {
-      var selects = document.getElementById("continue");
-
-      selects.addEventListener("click", function(event) {
-        if (!formSubmitted) {
-          formSubmitted = true;
-
-          delayDisableButton(event.target);
-        } else {
-          event.preventDefault();
-        }
-      });
-    }
+    // the identity check can take up to 30 seconds, so only give up after that
+    initialiseProgressButtons(document, 35000);
   </script>
 
 {% endblock %}

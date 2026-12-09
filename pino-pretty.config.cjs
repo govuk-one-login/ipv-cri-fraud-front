@@ -1,4 +1,4 @@
 module.exports = {
   messageKey: "message",
-  messageFormat: (log, messageKey) => String(log[messageKey])
+  messageFormat: (log, messageKey) => String(log[messageKey] ?? "")
 };
