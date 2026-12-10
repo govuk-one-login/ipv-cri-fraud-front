@@ -59,8 +59,7 @@
   <script type="module" nonce="{{ cspNonce }}">
     import { initialiseProgressButtons } from "/public/javascripts/frontend-ui.js";
 
-    // the identity check can take up to 30 seconds, so only give up after that
-    initialiseProgressButtons(document, 35000);
+    initialiseProgressButtons(document, 40000); // keep this longer than the identity check timeout (see check.js)
   </script>
 
 {% endblock %}

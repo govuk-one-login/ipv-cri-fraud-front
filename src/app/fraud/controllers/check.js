@@ -22,7 +22,7 @@ export class FraudCheckController extends Controller {
       await req.customFetch(CHECK, {
         method: "POST",
         headers,
-        timeoutMs: 30_000
+        timeoutMs: 30_000 // keep this shorter than the progress button timeout (see check.html)
       });
     } catch (error) {
       logError(req, error, {
