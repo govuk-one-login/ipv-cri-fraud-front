@@ -1,3 +1,4 @@
+import { featureSets } from "./app/fraud/feature-sets.js";
 import {
   frontendUiMiddlewareIdentityBypass,
   locals
@@ -16,6 +17,7 @@ const routingService = (router) => {
   router.use(locals.getDeviceIntelligence);
   router.use(setScenarioHeader);
   router.use(customFetchMiddleware);
+  router.use(featureSets);
   router.use(frontendUiMiddlewareIdentityBypass);
 
   router.use("/oauth2", oauth2Router);
