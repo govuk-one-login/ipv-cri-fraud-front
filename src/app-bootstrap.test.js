@@ -69,12 +69,7 @@ describe("createApp", () => {
           contentSecurityPolicy: expect.any(Object)
         }),
         redis: false,
-        urls: {
-          public: "/public",
-          publicImages: "/public/images"
-        },
         publicDirs: ["../dist/public"],
-        publicImagesDirs: ["../dist/public/images"],
         views: [path.resolve("node_modules/@govuk-one-login/"), "views"],
         middlewareSetupFn: expect.any(Function),
         overloadProtection: expect.any(Object)
