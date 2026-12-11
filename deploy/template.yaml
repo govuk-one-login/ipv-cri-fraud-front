@@ -434,6 +434,13 @@ Resources:
                 - APIGatewayId:
                     Fn::ImportValue: fraud-cri-api-v1-PrivateFraudApiGatewayId
                   Environment: !Ref Environment
+            - Name: EQUIFAX_API_BASE_URL
+              # TODO: replace the placeholder with the export from the new IdentityCheck API stack
+              Value: !Sub
+                - "https://${EquifaxAPIGatewayId}.execute-api.eu-west-2.amazonaws.com/${Environment}"
+                - EquifaxAPIGatewayId:
+                    Fn::ImportValue: REPLACE-WITH-NEW-API-STACK-EXPORT-NAME
+                  Environment: !Ref Environment
             - Name: EXTERNAL_WEBSITE_HOST
               Value: !GetAtt ApiGwHttpEndpoint.ApiEndpoint
             - Name: SESSION_TABLE_NAME
