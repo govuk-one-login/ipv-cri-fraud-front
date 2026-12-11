@@ -40,6 +40,13 @@ const getIdentityCheckTarget = (req) => {
 };
 
 export class FraudCheckController extends Controller {
+  locals(req, res, callback) {
+    super.locals(req, res, (error, locals) => {
+      if (error) return callback(error);
+      callback(null, { ...locals, provider: req.session.provider });
+    });
+  }
+
   async saveValues(req, res, callback) {
     try {
       const { baseUrl, customFetch } = getIdentityCheckTarget(req);
