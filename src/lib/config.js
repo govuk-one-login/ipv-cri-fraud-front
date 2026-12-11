@@ -35,6 +35,7 @@ export const config = {
     DEVICE_INTELLIGENCE_DOMAIN:
       process.env.DEVICE_INTELLIGENCE_DOMAIN || "localhost"
   },
+  EQUIFAX_CHECK_ENABLED: process.env.EQUIFAX_CHECK_ENABLED === "true",
   PORT: process.env.PORT || 5030,
   SESSION_SECRET: process.env.SESSION_SECRET,
   SESSION_TABLE_NAME: process.env.SESSION_TABLE_NAME,

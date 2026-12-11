@@ -102,26 +102,31 @@ Mappings:
 
   FeatureFlagMapping:
     dev:
+      equifaxCheckEnabled: "true"
       ga4Enabled: "true"
       languageToggleDisabled: "false"
       deviceIntelligenceEnabled: "true"
       analyticsDataSensitive: "false"
     build:
+      equifaxCheckEnabled: "false"
       ga4Enabled: "true"
       languageToggleDisabled: "false"
       deviceIntelligenceEnabled: "true"
       analyticsDataSensitive: "false"
     staging:
+      equifaxCheckEnabled: "false"
       ga4Enabled: "true"
       languageToggleDisabled: "false"
       deviceIntelligenceEnabled: "true"
       analyticsDataSensitive: "false"
     integration:
+      equifaxCheckEnabled: "false"
       ga4Enabled: "true"
       languageToggleDisabled: "false"
       deviceIntelligenceEnabled: "true"
       analyticsDataSensitive: "false"
     production:
+      equifaxCheckEnabled: "false"
       ga4Enabled: "true"
       languageToggleDisabled: "false"
       deviceIntelligenceEnabled: "true"
@@ -455,6 +460,8 @@ Resources:
                   "account.gov.uk",
                   !Sub "${Environment}.account.gov.uk"
                 ]
+            - Name: EQUIFAX_CHECK_ENABLED
+              Value: !FindInMap [ FeatureFlagMapping, !Ref Environment, equifaxCheckEnabled ]
             - Name: DEVICE_INTELLIGENCE_DOMAIN
               Value: "account.gov.uk"
             - Name: DEVICE_INTELLIGENCE_ENABLED
