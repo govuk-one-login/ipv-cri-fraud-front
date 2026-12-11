@@ -6,9 +6,12 @@ export class RelyingPlaywrightDevPage {
     this.page = page;
   }
 
-  async goto() {
+  async goto(featureSet) {
     this.startingUrl =
       "http://localhost:5030/oauth2/authorize?request=lorem&client_id=standalone";
+    if (featureSet) {
+      this.startingUrl += `&featureSet=${encodeURIComponent(featureSet)}`;
+    }
 
     await this.page.goto(this.startingUrl);
   }

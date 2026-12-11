@@ -30,6 +30,18 @@ describe("check controller", () => {
     expect(check).toBeInstanceOf(Controller);
   });
 
+  it("should expose the session provider to the template", () => {
+    req.session.provider = "equifax";
+    const callback = vi.fn();
+
+    check.locals(req, res, callback);
+
+    expect(callback).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ provider: "equifax" })
+    );
+  });
+
   it("should call the identity-check lambda and continue the journey", async () => {
     req.customFetch = vi.fn().mockResolvedValue(new Response());
 

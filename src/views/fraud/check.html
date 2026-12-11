@@ -25,7 +25,7 @@
 
     {{ govukDetails({
       summaryText: translate("pages.check.details.summary"),
-      html: html(translate("pages.check.details.text"))
+      html: html(translate("pages.check.details.providers." + (provider or "experian") + ".text"))
     })
     }}
 
