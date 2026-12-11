@@ -1,6 +1,6 @@
 import Controller from "hmpo-form-wizard/lib/controller/index.js";
 import { createPersonalDataHeaders } from "@govuk-one-login/frontend-passthrough-headers";
-import { LOGGER } from "../../../utils/logger.js";
+import { LOGGER, logError } from "../../../utils/logger.js";
 import { config } from "../../../lib/config.js";
 
 const {
@@ -18,14 +18,16 @@ export class FraudCheckController extends Controller {
     };
 
     try {
-      LOGGER.info("check: calling identity-check lambda");
+      LOGGER.info("check: calling identity-check");
       await req.customFetch(CHECK, {
         method: "POST",
         headers,
-        timeoutMs: 30_000
+        timeoutMs: 30_000 // keep this shorter than the progress button timeout (see check.html)
       });
     } catch (error) {
-      LOGGER.logError(req, error, { messagePrefix: "check" });
+      logError(req, error, {
+        message: "check: identity-check call failed"
+      });
       return callback(error);
     }
 

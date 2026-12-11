@@ -1,23 +1,26 @@
-import { featureSets } from "./app/fraud/featureSets.js";
-import { frontendUiMiddlewareIdentityBypass } from "@govuk-one-login/frontend-ui";
-import commonExpress from "@govuk-one-login/di-ipv-cri-common-express";
+import { featureSets } from "./app/fraud/feature-sets.js";
+import {
+  frontendUiMiddlewareIdentityBypass,
+  locals
+} from "@govuk-one-login/frontend-ui";
+import { setScenarioHeader } from "@govuk-one-login/di-ipv-cri-common-express/lib/scenario-headers.js";
+import { customFetchMiddleware } from "@govuk-one-login/di-ipv-cri-common-express/lib/custom-fetch.js";
+import { redirectAsErrorToCallback } from "@govuk-one-login/di-ipv-cri-common-express/lib/error-handling.js";
+import { oauth2Router } from "@govuk-one-login/di-ipv-cri-common-express/routes/oauth2/index.js";
 import wizard from "hmpo-form-wizard";
-const { getGTM, getDeviceIntelligence } = commonExpress.lib.locals;
-const setScenarioHeaders = commonExpress.lib.scenarioHeaders;
-const { customFetchMiddleware } = commonExpress.lib.customFetch;
 
 import { steps } from "./app/fraud/steps.js";
 import { fields } from "./app/fraud/fields.js";
 
 const routingService = (router) => {
-  router.use(getGTM);
-  router.use(getDeviceIntelligence);
-  router.use(setScenarioHeaders);
+  router.use(locals.getGTM);
+  router.use(locals.getDeviceIntelligence);
+  router.use(setScenarioHeader);
   router.use(customFetchMiddleware);
   router.use(featureSets);
   router.use(frontendUiMiddlewareIdentityBypass);
 
-  router.use("/oauth2", commonExpress.routes.oauth2);
+  router.use("/oauth2", oauth2Router);
 
   const wizardOptions = {
     name: "fraud-cri-front",
@@ -27,7 +30,7 @@ const routingService = (router) => {
 
   router.use(wizard(steps, fields, wizardOptions));
 
-  router.use(commonExpress.lib.errorHandling.redirectAsErrorToCallback);
+  router.use(redirectAsErrorToCallback);
 };
 
 export { routingService };

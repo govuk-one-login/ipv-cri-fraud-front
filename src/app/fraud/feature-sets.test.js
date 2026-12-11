@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, vi, afterEach } from "vitest";
-import { featureSets } from "./featureSets.js";
+import { featureSets } from "./feature-sets.js";
 import { createDefaultReqResNext } from "../../../test/utils/vi-helpers.js";
 
 describe("feature sets", () => {

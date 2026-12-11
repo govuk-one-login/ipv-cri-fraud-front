@@ -313,7 +313,7 @@ export class CheckPlaywrightDevPage {
             if (
               mutation.type === "attributes" &&
               mutation.attributeName === "class" &&
-              button.classList.contains("button--spinner")
+              button.classList.contains("govuk-button--progress-loading")
             ) {
               observer.disconnect();
               resolve({ hasSpinner: true });

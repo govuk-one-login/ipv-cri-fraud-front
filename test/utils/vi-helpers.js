@@ -4,7 +4,6 @@ import WizardModel from "hmpo-form-wizard/lib/wizard-model.js";
 
 process.env.SESSION_SECRET = "1234";
 process.env.SESSION_TABLE_NAME = "table-name";
-process.env.USE_PINO_LOGGER = "true";
 
 export const createDefaultReqResNext = () => {
   const req = {
