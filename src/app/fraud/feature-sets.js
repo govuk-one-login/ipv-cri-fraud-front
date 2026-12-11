@@ -10,6 +10,11 @@ export const featureSets = function (req, res, next) {
   if (featureSet !== undefined) {
     LOGGER.info(`feature set is ${featureSet}`);
     req.session.featureSet = featureSet;
+    if (featureSet.split(",").includes("equifax")) {
+      req.session.provider = "equifax";
+    }
   }
+
+  req.session.provider ??= "experian";
   next();
 };
