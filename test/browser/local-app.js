@@ -69,6 +69,7 @@ BeforeAll({ timeout: STARTUP_TIMEOUT_MS }, async function () {
       PORT: String(APP_PORT),
       NODE_ENV: "development",
       DEVICE_INTELLIGENCE_ENABLED: "true",
+      EQUIFAX_CHECK_ENABLED: "true",
       REDIS_SESSION_URL: ""
     },
     { prettyLogs: true }

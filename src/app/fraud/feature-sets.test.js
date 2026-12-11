@@ -1,20 +1,63 @@
 import { describe, expect, it, beforeEach, vi, afterEach } from "vitest";
 import { featureSets } from "./feature-sets.js";
+import { config } from "../../lib/config.js";
 import { createDefaultReqResNext } from "../../../test/utils/vi-helpers.js";
 
 describe("feature sets", () => {
   let req;
   let res;
   let next;
+  const originalEquifaxCheckEnabled = config.EQUIFAX_CHECK_ENABLED;
 
   beforeEach(() => {
     const setup = createDefaultReqResNext();
     req = setup.req;
     res = setup.res;
     next = setup.next;
+    config.EQUIFAX_CHECK_ENABLED = true;
   });
   afterEach(() => {
+    config.EQUIFAX_CHECK_ENABLED = originalEquifaxCheckEnabled;
     vi.resetAllMocks();
+  });
+
+  describe("when the Equifax check is disabled", () => {
+    beforeEach(() => {
+      config.EQUIFAX_CHECK_ENABLED = false;
+      req = {
+        query: {},
+        session: {}
+      };
+      res = {};
+    });
+
+    it("should default provider to experian if featureSet is equifax", async () => {
+      req.query.featureSet = "equifax";
+      await featureSets(req, res, next);
+      expect(req.session.featureSet).toBe("equifax");
+      expect(req.session.provider).toBe("experian");
+      expect(next).toHaveBeenCalledOnce();
+    });
+
+    it("should default provider to experian if featureSet contains equifax", async () => {
+      req.query.featureSet = "F01,equifax";
+      await featureSets(req, res, next);
+      expect(req.session.provider).toBe("experian");
+    });
+
+    it("should override an existing equifax provider with experian", async () => {
+      req.session.provider = "equifax";
+      req.query.featureSet = undefined;
+      await featureSets(req, res, next);
+      expect(req.session.provider).toBe("experian");
+      expect(next).toHaveBeenCalledOnce();
+    });
+
+    it("should not set provider if the featureSet is invalid", async () => {
+      req.query.featureSet = "invalid-featureset";
+      await featureSets(req, res, next);
+      expect(req.session.provider).toBeUndefined();
+    });
   });
 
   describe("validateFeatureSet", () => {
