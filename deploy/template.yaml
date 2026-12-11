@@ -102,26 +102,31 @@ Mappings:
 
   FeatureFlagMapping:
     dev:
+      equifaxCheckEnabled: "true"
       ga4Enabled: "true"
       languageToggleDisabled: "false"
       deviceIntelligenceEnabled: "true"
       analyticsDataSensitive: "false"
     build:
+      equifaxCheckEnabled: "false"
       ga4Enabled: "true"
       languageToggleDisabled: "false"
       deviceIntelligenceEnabled: "true"
       analyticsDataSensitive: "false"
     staging:
+      equifaxCheckEnabled: "false"
       ga4Enabled: "true"
       languageToggleDisabled: "false"
       deviceIntelligenceEnabled: "true"
       analyticsDataSensitive: "false"
     integration:
+      equifaxCheckEnabled: "false"
       ga4Enabled: "true"
       languageToggleDisabled: "false"
       deviceIntelligenceEnabled: "true"
       analyticsDataSensitive: "false"
     production:
+      equifaxCheckEnabled: "false"
       ga4Enabled: "true"
       languageToggleDisabled: "false"
       deviceIntelligenceEnabled: "true"
@@ -429,6 +434,13 @@ Resources:
                 - APIGatewayId:
                     Fn::ImportValue: fraud-cri-api-v1-PrivateFraudApiGatewayId
                   Environment: !Ref Environment
+            - Name: EQUIFAX_API_BASE_URL
+              # TODO: replace the placeholder with the export from the new IdentityCheck API stack
+              Value: !Sub
+                - "https://${EquifaxAPIGatewayId}.execute-api.eu-west-2.amazonaws.com/${Environment}"
+                - EquifaxAPIGatewayId:
+                    Fn::ImportValue: REPLACE-WITH-NEW-API-STACK-EXPORT-NAME
+                  Environment: !Ref Environment
             - Name: EXTERNAL_WEBSITE_HOST
               Value: !GetAtt ApiGwHttpEndpoint.ApiEndpoint
             - Name: SESSION_TABLE_NAME
@@ -455,6 +467,8 @@ Resources:
                   "account.gov.uk",
                   !Sub "${Environment}.account.gov.uk"
                 ]
+            - Name: EQUIFAX_CHECK_ENABLED
+              Value: !FindInMap [ FeatureFlagMapping, !Ref Environment, equifaxCheckEnabled ]
             - Name: DEVICE_INTELLIGENCE_DOMAIN
               Value: "account.gov.uk"
             - Name: DEVICE_INTELLIGENCE_ENABLED

@@ -85,6 +85,19 @@ export class CheckPlaywrightDevPage {
       .nth(1);
     this.fraudLandingPageWarningMessageText =
       this.page.getByTestId("fraud-warning");
+    this.whoWeCheckWithText = this.page.locator(".govuk-details__text");
+  }
+
+  async assertWhoWeCheckWithContains(expectedText) {
+    await this.page.waitForLoadState("domcontentloaded");
+    expect(await this.whoWeCheckWithText.textContent()).toContain(expectedText);
+  }
+
+  async assertWhoWeCheckWithDoesNotContain(unexpectedText) {
+    await this.page.waitForLoadState("domcontentloaded");
+    expect(await this.whoWeCheckWithText.textContent()).not.toContain(
+      unexpectedText
+    );
   }
 
   isCurrentPage() {
