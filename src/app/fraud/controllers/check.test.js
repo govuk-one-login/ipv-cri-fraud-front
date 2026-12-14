@@ -42,7 +42,7 @@ describe("check controller", () => {
     );
   });
 
-  it("should call the identity-check lambda and continue the journey", async () => {
+  it("should call the v1 identity-check lambda and continue the journey by default", async () => {
     req.customFetch = vi.fn().mockResolvedValue(new Response());
 
     await check.saveValues(req, res, next);
@@ -86,7 +86,7 @@ describe("check controller", () => {
       );
     });
 
-    it("should call the equifax identity-check API and not the default API", async () => {
+    it("should call the equifax identity-check API (v2) and not the default API", async () => {
       req.session.provider = "equifax";
       config.API.EQUIFAX_BASE_URL = "https://EQUIFAX_BASE_URL.example";
       const fetchSpy = vi

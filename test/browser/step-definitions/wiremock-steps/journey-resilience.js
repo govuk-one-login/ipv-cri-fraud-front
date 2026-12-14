@@ -2,7 +2,8 @@ import { When, Then } from "@cucumber/cucumber";
 import { expect } from "@playwright/test";
 import {
   findWiremockRequest,
-  getHeaderCaseInsensitive
+  getHeaderCaseInsensitive,
+  listWiremockRequests
 } from "../../support/wiremock-assertions.js";
 
 When("they reload the check page", async function () {
@@ -54,5 +55,31 @@ Then(
       txma,
       `expected txma-audit-encoded header on /identity-check to equal ${this.testTxmaAuditEncoded}`
     ).toBe(this.testTxmaAuditEncoded);
+  }
+);
+
+// Asserting on the full request list makes a failure print the expected request
+// alongside everything WireMock actually received this scenario.
+Then(
+  /^the backend received the identity-check request at (\S+)$/,
+  async function (url) {
+    const received = await listWiremockRequests();
+
+    expect(
+      received,
+      `expected wiremock to have captured POST ${url}`
+    ).toContain(`POST ${url}`);
+  }
+);
+
+Then(
+  /^the backend did not receive the identity-check request at (\S+)$/,
+  async function (url) {
+    const received = await listWiremockRequests();
+
+    expect(
+      received,
+      `expected wiremock not to have captured POST ${url}`
+    ).not.toContain(`POST ${url}`);
   }
 );

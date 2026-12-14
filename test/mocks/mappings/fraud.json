@@ -55,6 +55,26 @@
     },
     {
       "scenarioName": "fraud-success",
+      "requiredScenarioState": "FraudCheck",
+      "newScenarioState": "AuthCode",
+      "request": {
+        "method": "POST",
+        "urlPath": "/equifax/identity-check",
+        "headers": {
+          "x-scenario-id": {
+            "equalTo": "fraud-success"
+          },
+          "session_id": {
+            "equalTo": "ABADCAFE"
+          }
+        }
+      },
+      "response": {
+        "status": 200
+      }
+    },
+    {
+      "scenarioName": "fraud-success",
       "requiredScenarioState": "AuthCode",
       "request": {
         "method": "GET",

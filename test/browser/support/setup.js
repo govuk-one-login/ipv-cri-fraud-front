@@ -65,6 +65,11 @@ Before(async function ({ pickle } = {}) {
         if (!response.ok) {
           throw new Error(`Fetch failed with status ${response.status}`);
         }
+        // Clear the request journal so request assertions only see this scenario's calls
+        await fetch(
+          new URL("/__admin/requests", ConfigurationReader.get("API_BASE_URL")),
+          { method: "DELETE" }
+        );
       } catch (error) {
         console.log(`Warning: Failed to reset mock API: ${error.message}`);
       }

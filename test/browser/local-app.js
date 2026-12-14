@@ -70,6 +70,7 @@ BeforeAll({ timeout: STARTUP_TIMEOUT_MS }, async function () {
       NODE_ENV: "development",
       DEVICE_INTELLIGENCE_ENABLED: "true",
       EQUIFAX_CHECK_ENABLED: "true",
+      EQUIFAX_API_BASE_URL: `http://127.0.0.1:${MOCK_PORT}/equifax`,
       REDIS_SESSION_URL: ""
     },
     { prettyLogs: true }

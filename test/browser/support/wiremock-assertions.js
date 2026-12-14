@@ -13,6 +13,14 @@ async function findWiremockRequest({ method, url }) {
   );
 }
 
+// Captured requests as "METHOD url" strings, oldest first (WireMock returns newest first)
+async function listWiremockRequests() {
+  const requests = await fetchWiremockRequests();
+  return requests
+    .map(({ request }) => `${request.method} ${request.url}`)
+    .reverse();
+}
+
 function getHeaderCaseInsensitive(headers, name) {
   const matchKey = Object.keys(headers || {}).find(
     (key) => key.toLowerCase() === name.toLowerCase()
@@ -20,4 +28,4 @@ function getHeaderCaseInsensitive(headers, name) {
   return matchKey ? headers[matchKey] : undefined;
 }
 
-export { findWiremockRequest, getHeaderCaseInsensitive };
+export { findWiremockRequest, getHeaderCaseInsensitive, listWiremockRequests };
