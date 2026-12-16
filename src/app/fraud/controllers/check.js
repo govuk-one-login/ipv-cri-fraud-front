@@ -24,6 +24,19 @@ const createCustomFetchForBaseUrl = (req, baseUrl) => {
   return baseUrlReq.customFetch;
 };
 
+// Shown in the "Who we check your details with" content. Add the Equifax
+// privacy URL once we have it; until then its name is shown without a link.
+const PROVIDER_DETAILS = {
+  experian: {
+    name: "Experian",
+    url: "https://www.experian.co.uk/privacy/privacy-and-your-data?utm_medium=internalRef&utm_source=Consumer%20Services"
+  },
+  equifax: {
+    name: "Equifax",
+    url: undefined
+  }
+};
+
 const getIdentityCheckTarget = (req) => {
   if (req.session.provider === "equifax") {
     const baseUrl = config.API.EQUIFAX_BASE_URL;
@@ -43,7 +56,15 @@ export class FraudCheckController extends Controller {
   locals(req, res, callback) {
     super.locals(req, res, (error, locals) => {
       if (error) return callback(error);
-      callback(null, { ...locals, provider: req.session.provider });
+      const provider = req.session.provider;
+      const { name, url } =
+        PROVIDER_DETAILS[provider] ?? PROVIDER_DETAILS.experian;
+      callback(null, {
+        ...locals,
+        provider,
+        providerName: name,
+        providerUrl: url
+      });
     });
   }
 
@@ -56,7 +77,10 @@ export class FraudCheckController extends Controller {
         ...createPersonalDataHeaders(`${baseUrl}${CHECK}`, req)
       };
 
-      LOGGER.info("check: calling identity-check");
+      LOGGER.info(
+        { provider: req.session.provider },
+        "check: calling identity-check"
+      );
       await customFetch(CHECK, {
         method: "POST",
         headers,
@@ -64,7 +88,10 @@ export class FraudCheckController extends Controller {
       });
     } catch (error) {
       logError(req, error, {
-        message: "check: identity-check call failed"
+        message: "check: identity-check call failed",
+        fields: {
+          provider: req.session.provider
+        }
       });
       return callback(error);
     }

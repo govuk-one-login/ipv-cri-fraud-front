@@ -23,9 +23,11 @@
       {{ html(translate("pages.check.content")) }}
     </div>
 
+    {% set providerLink = translate("pages.check.details.providerLink", { providerName: providerName, providerUrl: providerUrl }) if providerUrl else providerName %}
+
     {{ govukDetails({
       summaryText: translate("pages.check.details.summary"),
-      html: html(translate("pages.check.details.providers." + (provider or "experian") + ".text"))
+      html: html(translate("pages.check.details.text", { providerName: providerName, providerLink: providerLink }))
     })
     }}
 

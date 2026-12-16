@@ -42,6 +42,45 @@ describe("check controller", () => {
     );
   });
 
+  it("should expose the experian name and privacy URL to the template", () => {
+    req.session.provider = "experian";
+    const callback = vi.fn();
+
+    check.locals(req, res, callback);
+
+    expect(callback).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({
+        providerName: "Experian",
+        providerUrl: expect.stringMatching(
+          /^https:\/\/www\.experian\.co\.uk\/privacy\//
+        )
+      })
+    );
+  });
+
+  it("should expose the equifax name without a URL to the template", () => {
+    req.session.provider = "equifax";
+    const callback = vi.fn();
+
+    check.locals(req, res, callback);
+
+    const locals = callback.mock.calls[0][1];
+    expect(locals.providerName).toBe("Equifax");
+    expect(locals.providerUrl).toBeUndefined();
+  });
+
+  it("should fall back to experian details if the provider is not set", () => {
+    const callback = vi.fn();
+
+    check.locals(req, res, callback);
+
+    expect(callback).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ providerName: "Experian" })
+    );
+  });
+
   it("should call the v1 identity-check lambda and continue the journey by default", async () => {
     req.customFetch = vi.fn().mockResolvedValue(new Response());
 
