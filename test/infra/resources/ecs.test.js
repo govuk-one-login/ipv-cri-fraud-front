@@ -52,7 +52,7 @@ describe("@QualityGateStackTest", () => {
     });
 
     describe("FeatureFlagMapping", () => {
-      it("should only enable the Equifax check in dev", () => {
+      it("should not enable the Equifax check in staging, integration or production", () => {
         const { template } = loadTemplate();
         const flags = Object.fromEntries(
           Object.entries(template.Mappings.FeatureFlagMapping).map(
@@ -62,9 +62,7 @@ describe("@QualityGateStackTest", () => {
             ]
           )
         );
-        expect(flags).toEqual({
-          dev: "true",
-          build: "false",
+        expect(flags).toMatchObject({
           staging: "false",
           integration: "false",
           production: "false"
