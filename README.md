@@ -17,6 +17,8 @@ npm install
 ## Environment Variables
 
 - `BASE_URL`: Externally accessible base url of the webserver. Used to generate the callback url as part of credential issuer oauth flows
+- `EQUIFAX_API_BASE_URL` - Base url of the Equifax IdentityCheck API. Used instead of `API_BASE_URL` for `/identity-check` when the session `provider` is `equifax`
+- `EQUIFAX_CHECK_ENABLED` - Feature flag to allow the Equifax check via the `equifax` feature set. Only `"true"` enables it; defaults to `false`. Enabled in dev only
 - `PORT` - Default port to run webserver on. (Default to `5030`)
 - `LOG_LEVEL` - Log level for all loggers, including Common Express, defaulted to `info`
 - `LOG_LEVEL_DEBUG_NAME_OVERRIDES` - Comma-separated logger name prefixes to log at `debug`, e.g. `di-ipv-cri-fraud-front` to debug only this app's logs (`LOG_LEVEL_TRACE_NAME_OVERRIDES` does the same for `trace`)

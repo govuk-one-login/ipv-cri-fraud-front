@@ -173,6 +173,22 @@ Then(
   }
 );
 
+Then(
+  /^the who we check your details with text mentions (.*)$/,
+  async function (provider) {
+    const checkPage = new CheckPage(this.page);
+    await checkPage.assertWhoWeCheckWithContains(provider);
+  }
+);
+
+Then(
+  /^the who we check your details with text does not mention (.*)$/,
+  async function (provider) {
+    const checkPage = new CheckPage(this.page);
+    await checkPage.assertWhoWeCheckWithDoesNotContain(provider);
+  }
+);
+
 When(
   /^they view the Beta banner with the Welsh text as (.*)$/,
   async function (betaBannerWelshText) {

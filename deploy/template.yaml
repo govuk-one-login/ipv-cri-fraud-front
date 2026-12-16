@@ -42,6 +42,12 @@ Conditions:
     - !Equals [!Ref Environment, integration]
     - !Equals [!Ref Environment, production]
   IsProduction: !Equals [!Ref Environment, production]
+  # Single source of truth: the Equifax API base URL is only set (and its
+  # Fn::ImportValue only resolved) where the Equifax check is enabled
+  # Only enable equifaxCheckEnabled where the fraud-cri-api-v2 stack is deployed. Deployment would otherwise fail
+  EquifaxCheckEnabled: !Equals
+    - !FindInMap [FeatureFlagMapping, !Ref Environment, equifaxCheckEnabled]
+    - "true"
   # IsPerformance: !Or
   # - !Equals [!Ref Environment, build]
   # - !Equals [!Ref Environment, production]
@@ -102,26 +108,31 @@ Mappings:
 
   FeatureFlagMapping:
     dev:
+      equifaxCheckEnabled: "true"
       ga4Enabled: "true"
       languageToggleDisabled: "false"
       deviceIntelligenceEnabled: "true"
       analyticsDataSensitive: "false"
     build:
+      equifaxCheckEnabled: "true"
       ga4Enabled: "true"
       languageToggleDisabled: "false"
       deviceIntelligenceEnabled: "true"
       analyticsDataSensitive: "false"
     staging:
+      equifaxCheckEnabled: "false"
       ga4Enabled: "true"
       languageToggleDisabled: "false"
       deviceIntelligenceEnabled: "true"
       analyticsDataSensitive: "false"
     integration:
+      equifaxCheckEnabled: "false"
       ga4Enabled: "true"
       languageToggleDisabled: "false"
       deviceIntelligenceEnabled: "true"
       analyticsDataSensitive: "false"
     production:
+      equifaxCheckEnabled: "false"
       ga4Enabled: "true"
       languageToggleDisabled: "false"
       deviceIntelligenceEnabled: "true"
@@ -429,6 +440,15 @@ Resources:
                 - APIGatewayId:
                     Fn::ImportValue: fraud-cri-api-v1-PrivateFraudApiGatewayId
                   Environment: !Ref Environment
+            - !If
+              - EquifaxCheckEnabled
+              - Name: EQUIFAX_API_BASE_URL
+                Value: !Sub
+                  - "https://${EquifaxApiGatewayId}.execute-api.eu-west-2.amazonaws.com/${Environment}"
+                  - EquifaxApiGatewayId:
+                      Fn::ImportValue: fraud-cri-api-v2-PrivateFraudApiGatewayId
+                    Environment: !Ref Environment
+              - !Ref AWS::NoValue
             - Name: EXTERNAL_WEBSITE_HOST
               Value: !GetAtt ApiGwHttpEndpoint.ApiEndpoint
             - Name: SESSION_TABLE_NAME
@@ -455,6 +475,8 @@ Resources:
                   "account.gov.uk",
                   !Sub "${Environment}.account.gov.uk"
                 ]
+            - Name: EQUIFAX_CHECK_ENABLED
+              Value: !FindInMap [ FeatureFlagMapping, !Ref Environment, equifaxCheckEnabled ]
             - Name: DEVICE_INTELLIGENCE_DOMAIN
               Value: "account.gov.uk"
             - Name: DEVICE_INTELLIGENCE_ENABLED

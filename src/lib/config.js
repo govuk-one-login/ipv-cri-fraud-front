@@ -4,6 +4,7 @@ const booleanEnv = (name, defaultValue) =>
 export const config = {
   API: {
     BASE_URL: process.env.API_BASE_URL || "http://localhost:5007",
+    EQUIFAX_BASE_URL: process.env.EQUIFAX_API_BASE_URL,
     PATHS: {
       SESSION: "/session",
       CHECK: "/identity-check",
@@ -35,6 +36,7 @@ export const config = {
     DEVICE_INTELLIGENCE_DOMAIN:
       process.env.DEVICE_INTELLIGENCE_DOMAIN || "localhost"
   },
+  EQUIFAX_CHECK_ENABLED: process.env.EQUIFAX_CHECK_ENABLED === "true",
   PORT: process.env.PORT || 5030,
   SESSION_SECRET: process.env.SESSION_SECRET,
   SESSION_TABLE_NAME: process.env.SESSION_TABLE_NAME,
