@@ -150,11 +150,19 @@ describe("feature sets", () => {
       expect(req.session.provider).toBe("experian");
     });
 
-    it("should keep an existing provider if featureSet is undefined", async () => {
-      req.session.provider = "equifax";
+    it("should use equifax on later requests without a featureSet query while the session featureSet includes equifax", async () => {
+      req.query.featureSet = "equifax";
+      await featureSets(req, res, next);
       req.query.featureSet = undefined;
       await featureSets(req, res, next);
       expect(req.session.provider).toBe("equifax");
+    });
+
+    it("should not keep an equifax provider that is not backed by the session featureSet", async () => {
+      req.session.provider = "equifax";
+      req.query.featureSet = undefined;
+      await featureSets(req, res, next);
+      expect(req.session.provider).toBe("experian");
     });
 
     it("should not set provider if the featureSet is invalid", async () => {
@@ -163,11 +171,12 @@ describe("feature sets", () => {
       expect(req.session.provider).toBeUndefined();
     });
 
-    it("should keep an existing equifax provider if a later featureSet does not include equifax", async () => {
-      req.session.provider = "equifax";
+    it("should switch back to experian if a later featureSet does not include equifax", async () => {
+      req.query.featureSet = "equifax";
+      await featureSets(req, res, next);
       req.query.featureSet = "F01";
       await featureSets(req, res, next);
-      expect(req.session.provider).toBe("equifax");
+      expect(req.session.provider).toBe("experian");
     });
 
     it("should call next if featureSet is undefined", async () => {

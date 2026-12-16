@@ -11,18 +11,11 @@ export const featureSets = function (req, res, next) {
   if (featureSet !== undefined) {
     LOGGER.info(`feature set is ${featureSet}`);
     req.session.featureSet = featureSet;
-    if (
-      config.EQUIFAX_CHECK_ENABLED &&
-      featureSet.split(",").includes("equifax")
-    ) {
-      req.session.provider = "equifax";
-    }
   }
 
-  if (!config.EQUIFAX_CHECK_ENABLED) {
-    req.session.provider = "experian";
-  }
-
-  req.session.provider ??= "experian";
+  const useEquifax =
+    config.EQUIFAX_CHECK_ENABLED &&
+    (req.session.featureSet ?? "").split(",").includes("equifax");
+  req.session.provider = useEquifax ? "equifax" : "experian";
   next();
 };
