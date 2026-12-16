@@ -51,6 +51,37 @@ describe("@QualityGateStackTest", () => {
       });
     });
 
+    describe("EQUIFAX_API_BASE_URL", () => {
+      it("should only be set where the Equifax check is enabled", () => {
+        const { template } = loadTemplate();
+        expect(template.Conditions.EquifaxCheckEnabled).toEqual({
+          "Fn::Equals": [
+            {
+              "Fn::FindInMap": [
+                "FeatureFlagMapping",
+                { Ref: "Environment" },
+                "equifaxCheckEnabled"
+              ]
+            },
+            "true"
+          ]
+        });
+        expect(template.Conditions).not.toHaveProperty("HasEquifaxApi");
+
+        const taskDefs = getResourcesByType("AWS::ECS::TaskDefinition");
+        const conditionalEnv = taskDefs
+          .flatMap(([, taskDef]) =>
+            taskDef.Properties.ContainerDefinitions.flatMap(
+              (container) => container.Environment ?? []
+            )
+          )
+          .find(
+            (entry) => entry["Fn::If"]?.[1]?.Name === "EQUIFAX_API_BASE_URL"
+          );
+        expect(conditionalEnv["Fn::If"][0]).toBe("EquifaxCheckEnabled");
+      });
+    });
+
     describe("FeatureFlagMapping", () => {
       it("should not enable the Equifax check in staging, integration or production", () => {
         const { template } = loadTemplate();
