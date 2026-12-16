@@ -442,8 +442,8 @@ Resources:
               - HasEquifaxApi
               - Name: EQUIFAX_API_BASE_URL
                 Value: !Sub
-                  - "https://${EquifaxAPIGatewayId}.execute-api.eu-west-2.amazonaws.com/${Environment}"
-                  - EquifaxAPIGatewayId:
+                  - "https://${EquifaxApiGatewayId}.execute-api.eu-west-2.amazonaws.com/${Environment}"
+                  - EquifaxApiGatewayId:
                       Fn::ImportValue: fraud-cri-api-v2-PrivateFraudApiGatewayId
                     Environment: !Ref Environment
               - !Ref AWS::NoValue
